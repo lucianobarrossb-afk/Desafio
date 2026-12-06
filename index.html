@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#205f3c"><title>Meu Desafio de Economia</title>
+<style>
+:root{--g:#205f3c;--g2:#31915a;--bg:#f2f6f2;--ink:#18251c;--muted:#68766c;--line:#d5e0d7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px Arial,sans-serif;padding-bottom:64px}
+[hidden]{display:none!important}
+header{background:linear-gradient(135deg,#205f3c,#16472d);color:white;text-align:center;padding:23px 14px}
+header h1{font-size:23px;margin:0 0 6px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:900px;margin:15px auto;padding:0 12px 35px}
+.card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #0000000c}
+h2{font-size:17px;margin:0 0 12px}.muted{font-size:13px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}
+input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:9px;width:100%;background:white}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:white;color:var(--g);padding:11px 13px;border-radius:9px;font-weight:bold}
+button:disabled{opacity:.6;cursor:default}
+button.primary{background:var(--g);color:white;border-color:var(--g)}button.danger{color:#a12b2b}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.stat{background:#edf5ef;padding:12px;border-radius:10px;min-width:0}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
+.big{text-align:center;color:var(--g);font-size:28px;font-weight:bold;margin:9px 0}.center{text-align:center}
+.bar{height:12px;background:#e1eae3;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;width:0;background:var(--g2)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.tile{padding:10px 2px;border:1px solid var(--line);border-radius:9px;background:white;font-size:13px;color:var(--ink);min-width:0;overflow-wrap:anywhere;font-weight:normal}
+.tile small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.tile.done{background:#def1e3;border:2px solid #27834c;color:#155a34}
+.tile.selected{outline:3px solid #e5a72b;background:#fff8e7}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.actions label.btn{margin:0;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--g);font-weight:bold;cursor:pointer;background:white}
+.actions label.btn input{display:none}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.status{font-size:12px;color:var(--g);min-height:18px;margin-top:7px}
+.pixbox{background:#f4f8f4;border:1px solid var(--line);padding:13px;border-radius:12px;margin-top:12px;overflow-wrap:anywhere}
+#qrcode{display:flex;justify-content:center;margin:14px auto;background:white;padding:10px;width:max-content;max-width:100%}
+#pixPayload{font-size:12px;word-break:break-all;line-height:1.5}
+
+/* Tela de login */
+#loginScreen{min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 14px;background:linear-gradient(160deg,#205f3c,#16472d)}
+.login-box{background:white;border-radius:18px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 8px 30px #0003}
+.login-box h1{font-size:22px;margin:0 0 4px;color:var(--g);text-align:center}
+.login-box .sub{font-size:13px;color:var(--muted);text-align:center;margin:0 0 14px}
+.login-box .full{width:100%;margin-top:10px}
+.msg{font-size:13px;margin-top:10px;min-height:18px;text-align:center}.msg.err{color:#a12b2b}.msg.ok{color:var(--g)}
+.linkbtn{background:none;border:none;color:var(--g);text-decoration:underline;font-weight:normal;font-size:13px;padding:8px 0}
+
+/* Barra da conta (tela principal) */
+.accountbar{max-width:900px;margin:12px auto 0;padding:0 12px}
+.accountbar .card{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;padding:12px 16px}
+.accountbar .status{flex:1;min-width:140px;margin:0}
+.accountbar button{padding:8px 12px;font-size:14px}
+
+/* Rodapé fixo */
+.credit{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#16472d;color:#fff;text-align:center;font-size:13px;padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
+
+@media(min-width:620px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+
+<!-- ============ TELA 1: LOGIN ============ -->
+<section id="loginScreen">
+  <div class="login-box">
+    <h1>Meu Desafio de Economia</h1>
+    <p class="sub">Entre para sincronizar suas metas entre aparelhos</p>
+
+    <div id="loginForm">
+      <label for="authEmail">E-mail</label>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+      <label for="authPassword">Senha (mínimo 8 caracteres)</label>
+      <input id="authPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+      <button class="primary full" data-act="login">Entrar</button>
+      <div class="row" style="margin-top:8px"><button data-act="signup">Criar conta</button><button data-act="reset">Recuperar senha</button></div>
+    </div>
+
+    <div id="recoveryForm" hidden>
+      <label for="newPassword">Nova senha (mínimo 8 caracteres)</label>
+      <input id="newPassword" type="password" autocomplete="new-password" placeholder="Digite a nova senha">
+      <button class="primary full" data-act="setpass">Salvar nova senha</button>
+    </div>
+
+    <div id="loginMsg" class="msg"></div>
+
+    <div id="localBox" hidden>
+      <p class="note center">O backend na nuvem ainda não foi configurado (veja o LEIA-ME). Você pode usar o app agora, com os dados salvos somente neste aparelho.</p>
+      <button class="full" data-act="local">Continuar em modo local</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TELA 2: PRINCIPAL ============ -->
+<section id="appScreen" hidden>
+<header><h1>Meu Desafio de Economia</h1><p>Defina sua meta, marque depósitos e gere Pix com os valores escolhidos</p></header>
+<div class="accountbar"><div class="card">
+  <span id="accountStatus" class="status">Modo local</span>
+  <button data-act="sync" id="syncBtn">Sincronizar agora</button>
+  <button data-act="logout">Sair</button>
+</div></div>
+<main>
+<section class="card">
+<h2>1. Configure sua meta</h2><label for="goalInput">Valor que deseja juntar (R$)</label><input id="goalInput" type="number" min="2" step="0.01" inputmode="decimal" placeholder="Ex.: 50000">
+<div class="row" style="margin-top:9px"><button class="primary" data-act="applyGoal">Criar / atualizar desafio</button><button data-act="preset" data-v="50000">R$ 50 mil</button><button data-act="preset" data-v="100000">R$ 100 mil</button></div>
+<p class="note">Os depósitos são calculados automaticamente de R$ 2 em R$ 2. Se necessário, o sistema acrescenta um último valor para fechar exatamente a meta.</p>
+</section>
+<section class="card">
+<div class="muted center">SUA META ATUAL</div><div id="goalTitle" class="big">R$ 50.000,00</div><div id="counts" class="muted center"></div>
+<div class="bar"><div id="fill" class="fill"></div></div><div id="percent" class="muted center">0% concluído</div>
+<div class="stats"><div class="stat"><span>Já guardado</span><b id="saved">R$ 0,00</b></div><div class="stat"><span>Falta guardar</span><b id="remaining">R$ 50.000,00</b></div><div class="stat"><span>Depósitos confirmados</span><b id="done">0</b></div><div class="stat"><span>Depósitos restantes</span><b id="left">0</b></div></div>
+</section>
+<section class="card">
+<h2>2. Escolha os valores para gerar um Pix</h2>
+<p class="note">Toque nos valores para selecioná-los para pagamento. Depois gere um Pix com a soma. Após pagar no aplicativo do banco, confirme os valores como guardados.</p>
+<input id="filter" type="search" placeholder="Buscar um valor...">
+<div class="actions"><button data-act="clearSel">Limpar seleção</button><button data-act="confirmSel">Confirmar selecionados como guardados</button></div>
+<div id="grid" class="grid"></div>
+<div class="pixbox">
+ <div class="row"><div><span class="muted">Selecionado para Pix</span><div class="big" id="selectedTotal">R$ 0,00</div></div><div><span class="muted">Quantidade</span><div class="big" id="selectedCount">0</div></div></div>
+ <button class="primary" style="width:100%" data-act="genPix">Gerar Pix dos valores selecionados</button>
+ <div id="pixResult" hidden>
+  <div id="qrcode"></div>
+  <p class="muted">Pix Copia e Cola</p><div id="pixPayload"></div>
+  <div class="actions"><button class="primary" data-act="copyPix">Copiar Pix Copia e Cola</button></div>
+ </div><div id="pixActionStatus" class="status"></div>
+</div>
+</section>
+<section class="card">
+<h2>3. Dados do recebedor Pix</h2>
+<label for="pixKey">Chave Pix (CPF, CNPJ, e-mail, telefone ou aleatória)</label><input id="pixKey" placeholder="Digite sua chave Pix" autocomplete="off">
+<label for="holder">Nome do titular, como aparece no banco</label><input id="holder" maxlength="25" placeholder="Nome do recebedor">
+<label for="city">Cidade do titular</label><input id="city" maxlength="15" placeholder="Ex.: MANAUS">
+<div class="actions"><button class="primary" data-act="savePix">Salvar dados Pix</button></div>
+<div id="pixStatus" class="status"></div>
+<p class="note">O QR Code e o código são gerados localmente com os dados informados. O sistema não recebe nem confirma pagamentos. Confira os dados do recebedor e o valor no aplicativo do banco antes de pagar.</p>
+</section>
+<section class="card">
+<h2>4. Histórico de movimentações</h2><div id="historyList" class="note">Nenhuma movimentação registrada.</div>
+</section>
+<section class="card">
+<h2>5. Backup e segurança</h2><div class="actions"><button data-act="backup">Baixar backup</button><label class="btn">Restaurar backup<input id="restoreFile" type="file" accept=".json,application/json"></label><button class="danger" data-act="resetMarks">Zerar depósitos desta meta</button></div>
+<p class="note">Sem login, os dados ficam neste aparelho. Com login e backend configurado, metas, depósitos, histórico e dados Pix são sincronizados na nuvem. Mantenha backups periódicos.</p>
+</section>
+</main>
+</section>
+
+<!-- ============ RODAPÉ FIXO (login + principal) ============ -->
+<footer class="credit">Desenvolvimento Luciano B. Lima (@Luciano__b11)</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function parseJSON(s,d){try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}}
+
+let goal=Number(lsGet('economia_goal','50000'))||50000,values=[],marks={},selected={};
+let history=parseJSON(lsGet('economia_history','[]'),[]);if(!Array.isArray(history))history=[];
+let sb=null,currentUser=null,syncTimer=null,loadedFor=null,recoveryMode=false;
+let localMode=lsGet('economia_modo_local','0')==='1';
+const storageKey=()=>`economia_marks_${goal}`;
+
+/* ---------- telas ---------- */
+function showScreen(name){
+  $('loginScreen').hidden=name!=='login';
+  $('appScreen').hidden=name!=='app';
+  window.scrollTo(0,0);
+}
+function loginMsg(text,type){const m=$('loginMsg');m.textContent=text||'';m.className='msg'+(type?' '+type:'')}
+function setStatus(msg){$('accountStatus').textContent=msg}
+function showLoginForm(){$('loginForm').hidden=false;$('recoveryForm').hidden=true}
+function showRecoveryForm(){$('loginForm').hidden=true;$('recoveryForm').hidden=false}
+function enterLocal(){
+  localMode=true;lsSet('economia_modo_local','1');
+  $('syncBtn').hidden=true;setStatus('Modo local — dados salvos somente neste aparelho.');
+  showScreen('app');
+}
+function enterApp(){
+  if(!currentUser)return;
+  localMode=false;lsDel('economia_modo_local');
+  $('syncBtn').hidden=false;
+  setStatus('Conectado: '+currentUser.email);
+  showScreen('app');
+  if(loadedFor!==currentUser.id){loadedFor=currentUser.id;setTimeout(loadCloud,0)}
+}
+
+/* ---------- dados locais / nuvem ---------- */
+function allLocalData(){
+  const goals={};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('economia_marks_')){goals[k.slice('economia_marks_'.length)]=parseJSON(localStorage.getItem(k),{})}}}catch(e){}
+  goals[String(goal)]=marks;
+  return {goal,goals,pix:{key:lsGet('economia_pix_key',''),holder:lsGet('economia_pix_holder',''),city:lsGet('economia_pix_city','')},history};
+}
+function applyCloudData(d){
+  if(!d||typeof d!=='object')return;
+  goal=Number(d.goal)||goal;lsSet('economia_goal',goal);
+  if(d.goals&&typeof d.goals==='object')Object.entries(d.goals).forEach(([g,m])=>{if(Number.isFinite(Number(g))&&m&&typeof m==='object')lsSet(`economia_marks_${g}`,JSON.stringify(m))});
+  marks=parseJSON(lsGet(storageKey(),'{}'),{});
+  if(d.pix){lsSet('economia_pix_key',d.pix.key||'');lsSet('economia_pix_holder',d.pix.holder||'');lsSet('economia_pix_city',d.pix.city||'')}
+  history=Array.isArray(d.history)?d.history:[];lsSet('economia_history',JSON.stringify(history));
+  selected={};values=buildValues(goal);$('goalInput').value=goal;fillPixFields();update();render();renderHistory();
+}
+function queueCloudSync(){
+  lsSet('economia_history',JSON.stringify(history));
+  if(currentUser&&sb){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(true),900)}
+}
+function addHistory(type,detail){
+  history.unshift({at:new Date().toISOString(),type,detail});history=history.slice(0,300);
+  lsSet('economia_history',JSON.stringify(history));renderHistory();queueCloudSync();
+}
+function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHistory(){
+  const el=$('historyList');if(!el)return;
+  el.innerHTML=history.length?history.slice(0,30).map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${escapeHtml(x.type||'Movimentação')}</b> — ${escapeHtml(x.detail||'')}<br><small>${new Date(x.at).toLocaleString('pt-BR')}</small></div>`).join(''):'Nenhuma movimentação registrada.';
+}
+async function loadCloud(){
+  if(!currentUser||!sb)return;
+  const {data,error}=await sb.from('user_savings').select('data,updated_at').eq('user_id',currentUser.id).maybeSingle();
+  if(error){setStatus('Erro ao carregar nuvem: '+error.message);return}
+  if(data&&data.data&&Object.keys(data.data).length){
+    const useCloud=confirm('Encontramos dados na nuvem.\n\nOK = usar os dados da nuvem neste aparelho.\nCancelar = enviar os dados locais para a nuvem.');
+    if(useCloud){applyCloudData(data.data);setStatus('Conectado: '+currentUser.email+' — dados da nuvem carregados.')}
+    else await syncNow(true);
+  }else{
+    const ok=confirm('Ainda não há dados na nuvem. Deseja enviar seu progresso local para sua conta?');
+    if(ok)await syncNow(true);else setStatus('Conectado: '+currentUser.email+' — dados locais mantidos até sincronizar.');
+  }
+}
+async function syncNow(silent){
+  if(!sb||!currentUser){if(!silent)alert('Entre em sua conta com o backend configurado.');return}
+  setStatus('Sincronizando...');
+  const {error}=await sb.from('user_savings').upsert({user_id:currentUser.id,data:allLocalData(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error){setStatus('Falha na sincronização: '+error.message);if(!silent)alert(error.message);return}
+  setStatus('Sincronizado com segurança — '+new Date().toLocaleTimeString('pt-BR'));
+}
+
+/* ---------- autenticação ---------- */
+function needBackend(){
+  if(sb)return false;
+  loginMsg('Backend não configurado. Use o modo local ou preencha o config.js.','err');return true;
+}
+function creds(){return {email:$('authEmail').value.trim(),password:$('authPassword').value}}
+async function withBusy(btn,fn){
+  if(btn)btn.disabled=true;
+  try{await fn()}catch(e){loginMsg('Erro: '+(e&&e.message||e),'err')}
+  finally{if(btn)btn.disabled=false}
+}
+async function doLogin(btn){
+  if(needBackend())return;
+  const {email,password}=creds();
+  if(!email||!password){loginMsg('Informe e-mail e senha.','err');return}
+  loginMsg('Entrando...');
+  await withBusy(btn,async()=>{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error){loginMsg(error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':error.message,'err');return}
+    currentUser=data.user;loginMsg('');enterApp();
+  });
+}
+async function doSignUp(btn){
+  if(needBackend())return;
+  const {email,password}=creds();
+  if(!email||password.length<8){loginMsg('Informe um e-mail válido e senha com pelo menos 8 caracteres.','err');return}
+  loginMsg('Criando conta...');
+  await withBusy(btn,async()=>{
+    const {data,error}=await sb.auth.signUp({email,password});
+    if(error){loginMsg(error.message,'err');return}
+    if(data&&data.session){currentUser=data.user;loginMsg('');enterApp()}
+    else loginMsg('Conta criada. Confirme o e-mail (se solicitado) e depois toque em Entrar.','ok');
+  });
+}
+async function doReset(btn){
+  if(needBackend())return;
+  const {email}=creds();
+  if(!email){loginMsg('Informe seu e-mail para recuperar a senha.','err');return}
+  await withBusy(btn,async()=>{
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error)loginMsg('Falha: '+error.message,'err');
+    else loginMsg('Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.','ok');
+  });
+}
+async function doSetPass(btn){
+  const p=$('newPassword').value;
+  if(p.length<8){loginMsg('A nova senha precisa ter pelo menos 8 caracteres.','err');return}
+  await withBusy(btn,async()=>{
+    const {error}=await sb.auth.updateUser({password:p});
+    if(error){loginMsg(error.message,'err');return}
+    recoveryMode=false;$('newPassword').value='';showLoginForm();loginMsg('');
+    const {data}=await sb.auth.getSession();
+    if(data&&data.session){currentUser=data.session.user;enterApp()}
+  });
+}
+async function doLogout(){
+  clearTimeout(syncTimer);
+  if(sb&&currentUser){try{await sb.auth.signOut()}catch(e){}}
+  currentUser=null;loadedFor=null;localMode=false;lsDel('economia_modo_local');
+  $('authPassword').value='';loginMsg('');showLoginForm();showScreen('login');
+}
+
+/* ---------- desafio ---------- */
+function buildValues(target){let cents=Math.round(target*100),arr=[],sum=0,next=200;while(sum+next<=cents){arr.push(next);sum+=next;next+=200}if(sum<cents)arr.push(cents-sum);return arr}
+function load(){marks=parseJSON(lsGet(storageKey(),'{}'),{});if(typeof marks!=='object')marks={};selected={}}
+function save(){lsSet(storageKey(),JSON.stringify(marks));update();queueCloudSync()}
+function applyGoal(){
+  const v=Number($('goalInput').value);
+  if(!Number.isFinite(v)||v<2){alert('Informe uma meta de pelo menos R$ 2,00.');return}
+  goal=Math.round(v*100)/100;lsSet('economia_goal',goal);
+  addHistory('Meta atualizada','Nova meta: '+money(goal));
+  values=buildValues(goal);load();update();render();$('pixResult').hidden=true;
+  queueCloudSync();
+}
+function preset(v){$('goalInput').value=v;applyGoal()}
+function update(){
+  const sum=values.reduce((s,v,i)=>s+(marks[i]?v:0),0),count=Object.keys(marks).filter(i=>marks[i]&&values[+i]!==undefined).length,pct=sum/(goal*100)*100;
+  $('goalTitle').textContent=money(goal);
+  $('counts').textContent=count+' de '+values.length+' depósitos confirmados';
+  $('fill').style.width=Math.min(100,pct)+'%';
+  $('percent').textContent=pct.toFixed(1).replace('.',',')+'% concluído';
+  $('saved').textContent=money(sum/100);
+  $('remaining').textContent=money(Math.max(0,goal-sum/100));
+  $('done').textContent=count;$('left').textContent=values.length-count;
+  updateSelection();
+}
+function updateSelection(){
+  const cents=values.reduce((s,v,i)=>s+(selected[i]&&!marks[i]?v:0),0),n=Object.keys(selected).filter(i=>selected[i]&&!marks[i]&&values[+i]!==undefined).length;
+  $('selectedTotal').textContent=money(cents/100);$('selectedCount').textContent=n;
+}
+function render(){
+  const q=$('filter').value.trim().replace(',','.'),g=$('grid');
+  const html=[];
+  values.forEach((cents,i)=>{
+    const val=(cents/100).toFixed(2);if(q&&!val.includes(q))return;
+    const cls='tile'+(marks[i]?' done':'')+(selected[i]&&!marks[i]?' selected':'');
+    const sub=marks[i]?'Guardado ✓':selected[i]?'Selecionado para Pix':'Toque para selecionar';
+    html.push(`<button type="button" class="${cls}" data-i="${i}"${marks[i]?' disabled':''}>${money(cents/100)}<small>${sub}</small></button>`);
+  });
+  g.innerHTML=html.join('');
+}
+function clearSelection(){selected={};render();updateSelection();$('pixResult').hidden=true}
+function confirmSelected(){
+  const ids=Object.keys(selected).filter(i=>selected[i]&&!marks[i]);
+  if(!ids.length){alert('Selecione pelo menos um depósito.');return}
+  if(!confirm('Confirma que esses valores já foram pagos e guardados?'))return;
+  const paid=ids.reduce((s,i)=>s+values[+i],0);
+  ids.forEach(i=>{marks[i]=true;delete selected[i]});
+  addHistory('Depósito confirmado',ids.length+' depósito(s), total '+money(paid/100));
+  save();render();$('pixResult').hidden=true;
+}
+
+/* ---------- Pix ---------- */
+function crc16(str){let crc=0xFFFF;for(let i=0;i<str.length;i++){crc^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}return crc.toString(16).toUpperCase().padStart(4,'0')}
+function tlv(id,value){return id+String(value.length).padStart(2,'0')+value}
+function buildPayload(amount){
+  const key=$('pixKey').value.trim(),name=$('holder').value.trim().toUpperCase(),city=$('city').value.trim().toUpperCase();
+  if(!key||!name||!city)throw Error('Preencha a chave Pix, o nome do titular e a cidade.');
+  if(name.length>25||city.length>15)throw Error('Nome: até 25 caracteres. Cidade: até 15 caracteres.');
+  const merchant=tlv('26',tlv('00','br.gov.bcb.pix')+tlv('01',key));
+  const payload='000201'+merchant+tlv('52','0000')+tlv('53','986')+tlv('54',(amount/100).toFixed(2))+tlv('58','BR')+tlv('59',name)+tlv('60',city)+tlv('62',tlv('05','***'))+'6304';
+  return payload+crc16(payload);
+}
+function generatePix(){
+  const amount=values.reduce((s,v,i)=>s+(selected[i]&&!marks[i]?v:0),0);
+  if(!amount){alert('Selecione os valores que deseja pagar antes de gerar o Pix.');return}
+  try{
+    const payload=buildPayload(amount);
+    $('pixPayload').textContent=payload;$('pixResult').hidden=false;
+    const qr=$('qrcode');qr.innerHTML='';
+    if(window.QRCode){new QRCode(qr,{text:payload,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}
+    else qr.textContent='Para mostrar o QR Code, conecte-se à internet e recarregue a página. O Pix Copia e Cola continua disponível.';
+    $('pixActionStatus').textContent='Pix gerado para '+money(amount/100)+'. Confira os dados no banco antes de pagar.';
+  }catch(e){alert(e.message)}
+}
+function copyPayload(){
+  const t=$('pixPayload').textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{$('pixActionStatus').textContent='Pix Copia e Cola copiado!'}).catch(()=>fallbackCopy(t))}
+  else fallbackCopy(t);
+}
+function fallbackCopy(t){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove();$('pixActionStatus').textContent='Pix Copia e Cola copiado.'}
+function fillPixFields(){$('pixKey').value=lsGet('economia_pix_key','');$('holder').value=lsGet('economia_pix_holder','');$('city').value=lsGet('economia_pix_city','')}
+function savePixData(){
+  lsSet('economia_pix_key',$('pixKey').value.trim());lsSet('economia_pix_holder',$('holder').value.trim());lsSet('economia_pix_city',$('city').value.trim());
+  $('pixStatus').textContent=currentUser?'Dados Pix salvos neste aparelho e enviados para a nuvem.':'Dados Pix salvos neste aparelho.';
+  addHistory('Dados Pix atualizados','Chave e dados do recebedor atualizados');
+}
+
+/* ---------- backup ---------- */
+function backup(){
+  const data={goal,marks,pixKey:lsGet('economia_pix_key',''),holder:lsGet('economia_pix_holder',''),city:lsGet('economia_pix_city',''),savedAt:new Date().toISOString()};
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.href=u;a.download='backup-meu-desafio.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function restore(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!Number.isFinite(Number(d.goal))||!d.marks||typeof d.marks!=='object')throw Error('invalido');
+      goal=Number(d.goal);lsSet('economia_goal',goal);lsSet(storageKey(),JSON.stringify(d.marks));
+      if(typeof d.pixKey==='string')lsSet('economia_pix_key',d.pixKey);
+      if(typeof d.holder==='string')lsSet('economia_pix_holder',d.holder);
+      if(typeof d.city==='string')lsSet('economia_pix_city',d.city);
+      values=buildValues(goal);load();$('goalInput').value=goal;fillPixFields();update();render();
+      addHistory('Backup restaurado','Backup de '+money(goal)+' restaurado');
+      alert('Backup restaurado!');
+    }catch(x){alert('Arquivo de backup inválido.')}
+    e.target.value='';
+  };
+  r.readAsText(f);
+}
+function resetMarks(){
+  if(!confirm('Apagar todas as marcações desta meta?'))return;
+  marks={};save();addHistory('Depósitos zerados','Marcações da meta '+money(goal)+' apagadas');render();
+}
+
+/* ---------- eventos (delegação: todos os botões passam por aqui) ---------- */
+const actions={
+  login:doLogin,signup:doSignUp,reset:doReset,setpass:doSetPass,
+  local:()=>enterLocal(),logout:doLogout,sync:()=>syncNow(false),
+  applyGoal:()=>applyGoal(),preset:b=>preset(b.dataset.v),
+  clearSel:()=>clearSelection(),confirmSel:()=>confirmSelected(),
+  genPix:()=>generatePix(),copyPix:()=>copyPayload(),savePix:()=>savePixData(),
+  backup:()=>backup(),resetMarks:()=>resetMarks()
+};
+document.addEventListener('click',ev=>{
+  const tile=ev.target.closest('.tile[data-i]');
+  if(tile&&!tile.disabled){const i=tile.dataset.i;selected[i]=!selected[i];render();updateSelection();return}
+  const btn=ev.target.closest('[data-act]');
+  if(!btn)return;
+  const fn=actions[btn.dataset.act];
+  if(fn)fn(btn);
+});
+$('filter').addEventListener('input',render);
+$('restoreFile').addEventListener('change',restore);
+['authEmail','authPassword'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin($('loginForm').querySelector('[data-act=login]'))}));
+$('newPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doSetPass($('recoveryForm').querySelector('button'))});
+
+/* ---------- inicialização ---------- */
+function initApp(){
+  $('goalInput').value=goal;values=buildValues(goal);load();fillPixFields();update();render();renderHistory();
+}
+async function initCloud(){
+  const cfg=window.APP_CONFIG;
+  const configured=window.supabase&&cfg&&cfg.url&&cfg.anonKey&&!cfg.url.includes('SEU-PROJETO')&&!cfg.anonKey.includes('SUA_CHAVE');
+  if(!configured){
+    $('localBox').hidden=false;
+    $('loginForm').hidden=true;
+    loginMsg('Modo local disponível.','');
+    if(localMode)enterLocal();else showScreen('login');
+    return;
+  }
+  sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((event,session)=>{
+    currentUser=session?session.user:null;
+    if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showRecoveryForm();loginMsg('Defina sua nova senha.','ok');showScreen('login');return}
+    if(event==='SIGNED_OUT'){loadedFor=null;if(!localMode){showLoginForm();showScreen('login')}return}
+    if(currentUser&&!recoveryMode)enterApp();
+  });
+  try{
+    const {data}=await sb.auth.getSession();
+    if(data&&data.session&&!recoveryMode){currentUser=data.session.user;enterApp()}
+    else if(!recoveryMode)showScreen('login');
+  }catch(e){showScreen('login');loginMsg('Não foi possível verificar a sessão.','err')}
+}
+try{initApp()}catch(e){console.error(e)}
+initCloud().catch(e=>{console.error(e);showScreen('login');loginMsg('Erro ao iniciar: '+e.message,'err')});
+})();
+</script>
+</body></html>
