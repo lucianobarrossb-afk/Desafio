@@ -4,57 +4,57 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#205f3c"><title>Meu Desafio de Economia</title>
 <style>
-:root{--g:#205f3c;--g2:#31915a;--bg:#f2f6f2;--ink:#18251c;--muted:#68766c;--line:#d5e0d7}
+:root{--g:#0f5c3a;--g2:#1f9d62;--bg:#f4f7f5;--ink:#14231b;--muted:#64746b;--line:#dbe5de;--r:16px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px Arial,sans-serif;padding-bottom:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:64px;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-header{background:linear-gradient(135deg,#205f3c,#16472d);color:white;text-align:center;padding:23px 14px}
-header h1{font-size:23px;margin:0 0 6px}header p{margin:0;font-size:13px;opacity:.9}
-main{max-width:900px;margin:15px auto;padding:0 12px 35px}
-.card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #0000000c}
-h2{font-size:17px;margin:0 0 12px}.muted{font-size:13px;color:var(--muted)}
-label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}
-input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:9px;width:100%;background:white}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:white;color:var(--g);padding:11px 13px;border-radius:9px;font-weight:bold}
-button:disabled{opacity:.6;cursor:default}
-button.primary{background:var(--g);color:white;border-color:var(--g)}button.danger{color:#a12b2b}
+.appbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#0f5c3a,#0b422a);color:#fff;box-shadow:0 2px 12px #0003}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:38px;height:38px;border-radius:11px;background:#fff;color:var(--g);display:grid;place-items:center;font-weight:800;font-size:15px}
+.appbar h1{font-size:16px;margin:0;line-height:1.2}
+#accountStatus{display:block;font-size:11px;opacity:.85;margin:0;min-height:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+.barbtns{display:flex;gap:6px;flex:none}
+.barbtns button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;padding:8px 10px;font-size:13px;border-radius:10px}
+main{max-width:920px;margin:14px auto;padding:0 12px 30px}
+.card{background:#fff;border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:0 1px 3px #0000000f,0 8px 24px #0000000a;border:1px solid #edf2ee}
+h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--g2)}
+.hero{background:linear-gradient(135deg,#0f5c3a,#1f9d62);color:#fff;border:0}
+.hero .muted{color:#ffffffcc}.hero .big{color:#fff;font-size:36px}
+.hero .bar{background:#ffffff33;height:14px}.hero .fill{background:#fff}
+.hero .stat{background:#ffffff1f;border:1px solid #ffffff2e}.hero .stat span{color:#ffffffcc}.hero .stat b{color:#fff}
+.muted{font-size:13px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px;font-weight:600}
+input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:11px;width:100%;background:#fff}
+input:focus{outline:2px solid #1f9d6255;border-color:var(--g2)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--g);padding:11px 14px;border-radius:11px;font-weight:700;transition:.15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.6;cursor:default}
+button.primary{background:var(--g);color:#fff;border-color:var(--g)}button.danger{color:#a12b2b}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
-.stat{background:#edf5ef;padding:12px;border-radius:10px;min-width:0}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
-.big{text-align:center;color:var(--g);font-size:28px;font-weight:bold;margin:9px 0}.center{text-align:center}
-.bar{height:12px;background:#e1eae3;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;width:0;background:var(--g2)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.tile{padding:10px 2px;border:1px solid var(--line);border-radius:9px;background:white;font-size:13px;color:var(--ink);min-width:0;overflow-wrap:anywhere;font-weight:normal}
-.tile small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:#edf5ef;padding:12px;border-radius:12px;min-width:0}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
+.big{text-align:center;color:var(--g);font-size:28px;font-weight:800;margin:9px 0}.center{text-align:center}
+.bar{height:12px;background:#e1eae3;border-radius:20px;overflow:hidden;margin:14px 0 8px}.fill{height:100%;width:0;background:var(--g2);border-radius:20px;transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{padding:12px 2px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px;color:var(--ink);min-width:0;overflow-wrap:anywhere;font-weight:700}
+.tile small{display:block;font-size:10px;color:var(--muted);margin-top:4px;font-weight:400}
 .tile.done{background:#def1e3;border:2px solid #27834c;color:#155a34}
 .tile.selected{outline:3px solid #e5a72b;background:#fff8e7}
-.actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
-.actions label.btn{margin:0;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--g);font-weight:bold;cursor:pointer;background:white}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.actions label.btn{margin:0;border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--g);font-weight:700;cursor:pointer;background:#fff;font-size:16px}
 .actions label.btn input{display:none}
 .note{font-size:12px;line-height:1.5;color:var(--muted)}.status{font-size:12px;color:var(--g);min-height:18px;margin-top:7px}
-.pixbox{background:#f4f8f4;border:1px solid var(--line);padding:13px;border-radius:12px;margin-top:12px;overflow-wrap:anywhere}
-#qrcode{display:flex;justify-content:center;margin:14px auto;background:white;padding:10px;width:max-content;max-width:100%}
+.pixbox{background:#f4f8f4;border:1px solid var(--line);padding:14px;border-radius:14px;margin-top:14px;overflow-wrap:anywhere}
+#qrcode{display:flex;justify-content:center;margin:14px auto;background:#fff;padding:10px;width:max-content;max-width:100%;border-radius:12px}
 #pixPayload{font-size:12px;word-break:break-all;line-height:1.5}
-
-/* Tela de login */
-#loginScreen{min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 14px;background:linear-gradient(160deg,#205f3c,#16472d)}
-.login-box{background:white;border-radius:18px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 8px 30px #0003}
+#loginScreen{min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 14px;background:linear-gradient(160deg,#0f5c3a,#0b422a)}
+.login-box{background:#fff;border-radius:20px;padding:26px 20px;width:100%;max-width:400px;box-shadow:0 12px 40px #0004}
 .login-box h1{font-size:22px;margin:0 0 4px;color:var(--g);text-align:center}
 .login-box .sub{font-size:13px;color:var(--muted);text-align:center;margin:0 0 14px}
 .login-box .full{width:100%;margin-top:10px}
 .msg{font-size:13px;margin-top:10px;min-height:18px;text-align:center}.msg.err{color:#a12b2b}.msg.ok{color:var(--g)}
-.linkbtn{background:none;border:none;color:var(--g);text-decoration:underline;font-weight:normal;font-size:13px;padding:8px 0}
-
-/* Barra da conta (tela principal) */
-.accountbar{max-width:900px;margin:12px auto 0;padding:0 12px}
-.accountbar .card{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;padding:12px 16px}
-.accountbar .status{flex:1;min-width:140px;margin:0}
-.accountbar button{padding:8px 12px;font-size:14px}
-
-/* Rodapé fixo */
-.credit{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#16472d;color:#fff;text-align:center;font-size:13px;padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
-
-@media(min-width:620px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}}
+.credit{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b422a;color:#fff;text-align:center;font-size:13px;padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
+@media(min-width:620px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}.appbar{padding:12px 24px}}
 </style></head>
 <body>
 
@@ -90,19 +90,14 @@ button.primary{background:var(--g);color:white;border-color:var(--g)}button.dang
 
 <!-- ============ TELA 2: PRINCIPAL ============ -->
 <section id="appScreen" hidden>
-<header><h1>Meu Desafio de Economia</h1><p>Defina sua meta, marque depósitos e gere Pix com os valores escolhidos</p></header>
-<div class="accountbar"><div class="card">
-  <span id="accountStatus" class="status">Modo local</span>
-  <button data-act="sync" id="syncBtn">Sincronizar agora</button>
-  <button data-act="logout">Sair</button>
-</div></div>
+<header class="appbar"><div class="brand"><span class="logo">R$</span><div style="min-width:0"><h1>Meu Desafio de Economia</h1><span id="accountStatus">Modo local</span></div></div><div class="barbtns"><button data-act="sync" id="syncBtn">Sincronizar</button><button data-act="logout">Sair</button></div></header>
 <main>
 <section class="card">
 <h2>1. Configure sua meta</h2><label for="goalInput">Valor que deseja juntar (R$)</label><input id="goalInput" type="number" min="2" step="0.01" inputmode="decimal" placeholder="Ex.: 50000">
 <div class="row" style="margin-top:9px"><button class="primary" data-act="applyGoal">Criar / atualizar desafio</button><button data-act="preset" data-v="50000">R$ 50 mil</button><button data-act="preset" data-v="100000">R$ 100 mil</button></div>
 <p class="note">Os depósitos são calculados automaticamente de R$ 2 em R$ 2. Se necessário, o sistema acrescenta um último valor para fechar exatamente a meta.</p>
 </section>
-<section class="card">
+<section class="card hero">
 <div class="muted center">SUA META ATUAL</div><div id="goalTitle" class="big">R$ 50.000,00</div><div id="counts" class="muted center"></div>
 <div class="bar"><div id="fill" class="fill"></div></div><div id="percent" class="muted center">0% concluído</div>
 <div class="stats"><div class="stat"><span>Já guardado</span><b id="saved">R$ 0,00</b></div><div class="stat"><span>Falta guardar</span><b id="remaining">R$ 50.000,00</b></div><div class="stat"><span>Depósitos confirmados</span><b id="done">0</b></div><div class="stat"><span>Depósitos restantes</span><b id="left">0</b></div></div>
@@ -185,10 +180,11 @@ function enterApp(){
   $('syncBtn').hidden=false;
   setStatus('Conectado: '+currentUser.email);
   showScreen('app');
-  if(loadedFor!==currentUser.id){loadedFor=currentUser.id;setTimeout(loadCloud,0)}
+  if(loadedFor!==currentUser.id){const owner=lsGet('economia_owner','');if(owner&&owner!==currentUser.id)wipeLocal();lsSet('economia_owner',currentUser.id);loadedFor=currentUser.id;setTimeout(loadCloud,0)}
 }
 
 /* ---------- dados locais / nuvem ---------- */
+function wipeLocal(){try{Object.keys(localStorage).filter(k=>k.startsWith('economia_')).forEach(k=>localStorage.removeItem(k))}catch(e){}goal=50000;marks={};selected={};history=[];initApp()}
 function allLocalData(){
   const goals={};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('economia_marks_')){goals[k.slice('economia_marks_'.length)]=parseJSON(localStorage.getItem(k),{})}}}catch(e){}
@@ -231,11 +227,11 @@ async function loadCloud(){
   }
 }
 async function syncNow(silent){
-  if(!sb||!currentUser){if(!silent)alert('Entre em sua conta com o backend configurado.');return}
+  if(!sb||!currentUser){if(!silent)alert('Entre em sua conta com o backend configurado.');return false}
   setStatus('Sincronizando...');
   const {error}=await sb.from('user_savings').upsert({user_id:currentUser.id,data:allLocalData(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error){setStatus('Falha na sincronização: '+error.message);if(!silent)alert(error.message);return}
-  setStatus('Sincronizado com segurança — '+new Date().toLocaleTimeString('pt-BR'));
+  if(error){setStatus('Falha na sincronização: '+error.message);if(!silent)alert(error.message);return false}
+  setStatus('Sincronizado com segurança — '+new Date().toLocaleTimeString('pt-BR'));return true;
 }
 
 /* ---------- autenticação ---------- */
@@ -295,7 +291,7 @@ async function doSetPass(btn){
 }
 async function doLogout(){
   clearTimeout(syncTimer);
-  if(sb&&currentUser){try{await sb.auth.signOut()}catch(e){}}
+  if(sb&&currentUser){const ok=await syncNow(true);if(!ok&&!confirm('Não foi possível sincronizar agora. Sair apagará os dados deste aparelho. Continuar?'))return;try{await sb.auth.signOut()}catch(e){}wipeLocal()}
   currentUser=null;loadedFor=null;localMode=false;lsDel('economia_modo_local');
   $('authPassword').value='';loginMsg('');showLoginForm();showScreen('login');
 }
