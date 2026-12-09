@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-ap
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{flex:none;width:38px;height:38px;border-radius:11px;background:#fff;color:var(--g);display:grid;place-items:center;font-weight:800;font-size:15px}
 .appbar h1{font-size:16px;margin:0;line-height:1.2}
-#accountStatus{display:block;font-size:11px;opacity:.85;margin:0;min-height:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+#accountStatus{display:block;font-weight:400;font-size:11px;opacity:.85;margin:0;min-height:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
 .barbtns{display:flex;gap:6px;flex:none}
 .barbtns button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;padding:8px 10px;font-size:13px;border-radius:10px}
 main{max-width:920px;margin:14px auto;padding:0 12px 30px}
@@ -54,6 +54,22 @@ button.primary{background:var(--g);color:#fff;border-color:var(--g)}button.dange
 .login-box .full{width:100%;margin-top:10px}
 .msg{font-size:13px;margin-top:10px;min-height:18px;text-align:center}.msg.err{color:#a12b2b}.msg.ok{color:var(--g)}
 .credit{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b422a;color:#fff;text-align:center;font-size:13px;padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
+.appbar{justify-content:flex-start}.brand{flex:1}
+.menubtn{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;width:42px;height:42px;padding:0;font-size:20px;border-radius:11px;flex:none}
+.overlay{position:fixed;inset:0;background:#0008;z-index:60}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,370px);background:#f4f7f5;z-index:70;transform:translateX(-104%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:4px 0 24px #0005;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px;background:linear-gradient(135deg,#0f5c3a,#0b422a);color:#fff}
+.drawhead b{display:block;font-size:18px}.drawhead .x{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;padding:6px 11px}
+.drawbody{flex:1;overflow-y:auto;padding:10px 12px calc(72px + env(safe-area-inset-bottom,0px))}
+.item{width:100%;text-align:left;margin:6px 0;padding:14px;border-radius:12px}
+details.sec{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff}
+details.sec>summary{list-style:none;cursor:pointer;padding:14px;font-weight:700;color:var(--g);display:flex;justify-content:space-between;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"›";font-size:22px;line-height:1;transition:transform .2s}
+details.sec[open]>summary::after{transform:rotate(90deg)}
+.secbody{padding:0 14px 14px}.secbody .card{box-shadow:none;margin:14px 0 0}
+body.noscroll{overflow:hidden}
 @media(min-width:620px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}.appbar{padding:12px 24px}}
 </style></head>
 <body>
@@ -90,49 +106,45 @@ button.primary{background:var(--g);color:#fff;border-color:var(--g)}button.dange
 
 <!-- ============ TELA 2: PRINCIPAL ============ -->
 <section id="appScreen" hidden>
-<header class="appbar"><div class="brand"><span class="logo">R$</span><div style="min-width:0"><h1>Meu Desafio de Economia</h1><span id="accountStatus">Modo local</span></div></div><div class="barbtns"><button data-act="sync" id="syncBtn">Sincronizar</button><button data-act="logout">Sair</button></div></header>
+<header class="appbar"><button class="menubtn" data-act="openMenu" aria-label="Abrir menu">☰</button><div class="brand"><span class="logo">R$</span><h1>Meu Desafio de Economia</h1></div></header>
+<div id="overlay" class="overlay" data-act="closeMenu" hidden></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+ <div class="drawhead"><div><b>Menu</b><span id="accountStatus">Modo local</span></div><button class="x" data-act="closeMenu" aria-label="Fechar">✕</button></div>
+ <div class="drawbody">
+  <button class="item" data-act="sync" id="syncBtn">⟳ Sincronizar agora</button>
+  <details class="sec" id="goalSec"><summary>🎯 Meta e resumo</summary><div class="secbody">
+   <label for="goalInput">Valor que deseja juntar (R$)</label><input id="goalInput" type="number" min="2" step="0.01" inputmode="decimal" placeholder="Ex.: 50000">
+   <div class="row" style="margin-top:9px"><button class="primary" data-act="applyGoal">Criar / atualizar</button><button data-act="preset" data-v="50000">R$ 50 mil</button><button data-act="preset" data-v="100000">R$ 100 mil</button></div>
+   <p class="note">Depósitos de R$ 2 em R$ 2; o último valor fecha a meta exatamente.</p>
+   <section class="card hero"><div class="muted center">SUA META ATUAL</div><div id="goalTitle" class="big">R$ 50.000,00</div><div id="counts" class="muted center"></div>
+   <div class="bar"><div id="fill" class="fill"></div></div><div id="percent" class="muted center">0% concluído</div>
+   <div class="stats"><div class="stat"><span>Já guardado</span><b id="saved">R$ 0,00</b></div><div class="stat"><span>Falta guardar</span><b id="remaining">R$ 50.000,00</b></div><div class="stat"><span>Confirmados</span><b id="done">0</b></div><div class="stat"><span>Restantes</span><b id="left">0</b></div></div></section>
+  </div></details>
+  <details class="sec" id="pixSec"><summary>🔑 Dados do recebedor Pix</summary><div class="secbody">
+   <label for="pixKey">Chave Pix (CPF, CNPJ, e-mail, telefone ou aleatória)</label><input id="pixKey" placeholder="Digite sua chave Pix" autocomplete="off">
+   <label for="holder">Nome do titular, como aparece no banco</label><input id="holder" maxlength="25" placeholder="Nome do recebedor">
+   <label for="city">Cidade do titular</label><input id="city" maxlength="15" placeholder="Ex.: MANAUS">
+   <div class="actions"><button class="primary" data-act="savePix">Salvar dados Pix</button></div><div id="pixStatus" class="status"></div>
+   <p class="note">O QR Code é gerado neste aparelho. O app não recebe nem confirma pagamentos: confira recebedor e valor no banco antes de pagar.</p>
+  </div></details>
+  <details class="sec"><summary>🕘 Histórico</summary><div class="secbody"><div id="historyList" class="note">Nenhuma movimentação registrada.</div></div></details>
+  <details class="sec"><summary>💾 Backup e segurança</summary><div class="secbody">
+   <div class="actions"><button data-act="backup">Baixar backup</button><label class="btn">Restaurar backup<input id="restoreFile" type="file" accept=".json,application/json"></label><button class="danger" data-act="resetMarks">Zerar depósitos desta meta</button></div>
+   <p class="note">Com login, tudo é sincronizado na nuvem. Mantenha backups periódicos.</p>
+  </div></details>
+  <button class="item danger" data-act="logout">⎋ Sair da conta</button>
+ </div>
+</aside>
 <main>
-<section class="card">
-<h2>1. Configure sua meta</h2><label for="goalInput">Valor que deseja juntar (R$)</label><input id="goalInput" type="number" min="2" step="0.01" inputmode="decimal" placeholder="Ex.: 50000">
-<div class="row" style="margin-top:9px"><button class="primary" data-act="applyGoal">Criar / atualizar desafio</button><button data-act="preset" data-v="50000">R$ 50 mil</button><button data-act="preset" data-v="100000">R$ 100 mil</button></div>
-<p class="note">Os depósitos são calculados automaticamente de R$ 2 em R$ 2. Se necessário, o sistema acrescenta um último valor para fechar exatamente a meta.</p>
-</section>
-<section class="card hero">
-<div class="muted center">SUA META ATUAL</div><div id="goalTitle" class="big">R$ 50.000,00</div><div id="counts" class="muted center"></div>
-<div class="bar"><div id="fill" class="fill"></div></div><div id="percent" class="muted center">0% concluído</div>
-<div class="stats"><div class="stat"><span>Já guardado</span><b id="saved">R$ 0,00</b></div><div class="stat"><span>Falta guardar</span><b id="remaining">R$ 50.000,00</b></div><div class="stat"><span>Depósitos confirmados</span><b id="done">0</b></div><div class="stat"><span>Depósitos restantes</span><b id="left">0</b></div></div>
-</section>
-<section class="card">
-<h2>2. Escolha os valores para gerar um Pix</h2>
-<p class="note">Toque nos valores para selecioná-los para pagamento. Depois gere um Pix com a soma. Após pagar no aplicativo do banco, confirme os valores como guardados.</p>
+<section class="card"><h2>Escolha os valores</h2>
 <input id="filter" type="search" placeholder="Buscar um valor...">
-<div class="actions"><button data-act="clearSel">Limpar seleção</button><button data-act="confirmSel">Confirmar selecionados como guardados</button></div>
-<div id="grid" class="grid"></div>
-<div class="pixbox">
- <div class="row"><div><span class="muted">Selecionado para Pix</span><div class="big" id="selectedTotal">R$ 0,00</div></div><div><span class="muted">Quantidade</span><div class="big" id="selectedCount">0</div></div></div>
- <button class="primary" style="width:100%" data-act="genPix">Gerar Pix dos valores selecionados</button>
- <div id="pixResult" hidden>
-  <div id="qrcode"></div>
-  <p class="muted">Pix Copia e Cola</p><div id="pixPayload"></div>
-  <div class="actions"><button class="primary" data-act="copyPix">Copiar Pix Copia e Cola</button></div>
- </div><div id="pixActionStatus" class="status"></div>
-</div>
-</section>
-<section class="card">
-<h2>3. Dados do recebedor Pix</h2>
-<label for="pixKey">Chave Pix (CPF, CNPJ, e-mail, telefone ou aleatória)</label><input id="pixKey" placeholder="Digite sua chave Pix" autocomplete="off">
-<label for="holder">Nome do titular, como aparece no banco</label><input id="holder" maxlength="25" placeholder="Nome do recebedor">
-<label for="city">Cidade do titular</label><input id="city" maxlength="15" placeholder="Ex.: MANAUS">
-<div class="actions"><button class="primary" data-act="savePix">Salvar dados Pix</button></div>
-<div id="pixStatus" class="status"></div>
-<p class="note">O QR Code e o código são gerados localmente com os dados informados. O sistema não recebe nem confirma pagamentos. Confira os dados do recebedor e o valor no aplicativo do banco antes de pagar.</p>
-</section>
-<section class="card">
-<h2>4. Histórico de movimentações</h2><div id="historyList" class="note">Nenhuma movimentação registrada.</div>
-</section>
-<section class="card">
-<h2>5. Backup e segurança</h2><div class="actions"><button data-act="backup">Baixar backup</button><label class="btn">Restaurar backup<input id="restoreFile" type="file" accept=".json,application/json"></label><button class="danger" data-act="resetMarks">Zerar depósitos desta meta</button></div>
-<p class="note">Sem login, os dados ficam neste aparelho. Com login e backend configurado, metas, depósitos, histórico e dados Pix são sincronizados na nuvem. Mantenha backups periódicos.</p>
+<div class="actions"><button data-act="clearSel">Limpar seleção</button><button data-act="confirmSel">Confirmar como guardados</button></div>
+<div id="grid" class="grid"></div></section>
+<section class="card"><h2>Gerar Pix</h2>
+<div class="row"><div><span class="muted">Selecionado</span><div class="big" id="selectedTotal">R$ 0,00</div></div><div><span class="muted">Quantidade</span><div class="big" id="selectedCount">0</div></div></div>
+<button class="primary" style="width:100%" data-act="genPix">Gerar QR Code Pix</button>
+<div id="pixResult" hidden><div id="qrcode"></div><p class="muted">Pix Copia e Cola</p><div id="pixPayload"></div>
+<div class="actions"><button class="primary" data-act="copyPix">Copiar Pix Copia e Cola</button></div></div><div id="pixActionStatus" class="status"></div>
 </section>
 </main>
 </section>
@@ -160,7 +172,9 @@ let localMode=lsGet('economia_modo_local','0')==='1';
 const storageKey=()=>`economia_marks_${goal}`;
 
 /* ---------- telas ---------- */
-function showScreen(name){
+function openMenu(id){$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('overlay').hidden=false;document.body.classList.add('noscroll');if(id){const d=$(id);if(d)d.open=true}}
+function closeMenu(){const d=$('drawer');if(!d)return;d.classList.remove('open');d.setAttribute('aria-hidden','true');$('overlay').hidden=true;document.body.classList.remove('noscroll')}
+function showScreen(name){closeMenu();
   $('loginScreen').hidden=name!=='login';
   $('appScreen').hidden=name!=='app';
   window.scrollTo(0,0);
@@ -306,7 +320,7 @@ function applyGoal(){
   goal=Math.round(v*100)/100;lsSet('economia_goal',goal);
   addHistory('Meta atualizada','Nova meta: '+money(goal));
   values=buildValues(goal);load();update();render();$('pixResult').hidden=true;
-  queueCloudSync();
+  queueCloudSync();closeMenu();
 }
 function preset(v){$('goalInput').value=v;applyGoal()}
 function update(){
@@ -367,7 +381,7 @@ function generatePix(){
     if(window.QRCode){new QRCode(qr,{text:payload,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}
     else qr.textContent='Para mostrar o QR Code, conecte-se à internet e recarregue a página. O Pix Copia e Cola continua disponível.';
     $('pixActionStatus').textContent='Pix gerado para '+money(amount/100)+'. Confira os dados no banco antes de pagar.';
-  }catch(e){alert(e.message)}
+  }catch(e){alert(e.message);if(/Preencha/.test(e.message))openMenu('pixSec')}
 }
 function copyPayload(){
   const t=$('pixPayload').textContent;
@@ -416,7 +430,7 @@ function resetMarks(){
 const actions={
   login:doLogin,signup:doSignUp,reset:doReset,setpass:doSetPass,
   local:()=>enterLocal(),logout:doLogout,sync:()=>syncNow(false),
-  applyGoal:()=>applyGoal(),preset:b=>preset(b.dataset.v),
+  openMenu:()=>openMenu(),closeMenu:()=>closeMenu(),applyGoal:()=>applyGoal(),preset:b=>preset(b.dataset.v),
   clearSel:()=>clearSelection(),confirmSel:()=>confirmSelected(),
   genPix:()=>generatePix(),copyPix:()=>copyPayload(),savePix:()=>savePixData(),
   backup:()=>backup(),resetMarks:()=>resetMarks()
@@ -430,6 +444,7 @@ document.addEventListener('click',ev=>{
   if(fn)fn(btn);
 });
 $('filter').addEventListener('input',render);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 $('restoreFile').addEventListener('change',restore);
 ['authEmail','authPassword'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin($('loginForm').querySelector('[data-act=login]'))}));
 $('newPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doSetPass($('recoveryForm').querySelector('button'))});
